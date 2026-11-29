@@ -4,6 +4,7 @@ import { createServer as createViteServer } from "vite";
 import { GoogleGenAI, Type } from "@google/genai";
 import dotenv from "dotenv";
 import { imageModels, textModels, UnusableResponse, withFallback } from "./server/llm";
+import { checkStoryboard } from "./server/storyboard";
 
 dotenv.config();
 
@@ -131,7 +132,8 @@ app.post("/api/generate-storyboard", async (req, res) => {
       if (!text) {
         throw new UnusableResponse("Empty response from Gemini.");
       }
-      return JSON.parse(text); // 깨진 JSON(SyntaxError)이면 다음 모델로
+      // 깨진 JSON(SyntaxError)이나 약속한 모양이 아닌 결과는 쓰지 않고 다음 모델로
+      return checkStoryboard(JSON.parse(text));
     });
     res.json(parsedData);
   } catch (error: any) {
