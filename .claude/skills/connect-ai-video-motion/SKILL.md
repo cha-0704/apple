@@ -7,7 +7,7 @@ description: Put code-made motion graphics on top of the user's own talking-head
 
 You turn the user's video into: `out/final.mp4` (video + graphics), and on request `out/overlay.mov` (transparent, for Premiere / CapCut / DaVinci) and `out/short_9x16.mp4`.
 The kit is at the path in `.connect-ai-video-motion.json` next to this file (`kit`). Run its CLI with `node <kit>/bin/cli.mjs`.
-If `kit` is null or that folder does not exist (fresh cloud session), use `npx -y connect-ai-video-motion@0.3.0` everywhere this file says `node <kit>/bin/cli.mjs`. In step 1, if there is no `<kit>/my-info.json` to copy, write `<project>/my-info.json` yourself with `name`, `role`, `style`.
+If `kit` is null or that folder does not exist (fresh cloud session), first ask the user and wait for an explicit yes before downloading and running the package; then use `npx connect-ai-video-motion@0.3.0` (no `-y`) everywhere this file says `node <kit>/bin/cli.mjs`. In step 1, if there is no `<kit>/my-info.json` to copy, write `<project>/my-info.json` yourself with `name`, `role`, `style`.
 
 ## Rules you must keep
 - Only what the speaker said. Every graphic comes from a word in `work/words.json` (or from `my-info.json`, which the user wrote). Never add numbers, claims or names they did not say.

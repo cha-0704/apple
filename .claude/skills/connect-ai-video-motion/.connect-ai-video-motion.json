@@ -3,5 +3,5 @@
   "version": "0.3.0",
   "kit": null,
   "installedAt": "2026-11-29T09:31:54.374Z",
-  "note": "kit path is per-machine; when missing, use `npx -y connect-ai-video-motion@0.3.0` as the CLI"
+  "note": "kit path is per-machine; when missing, use `npx connect-ai-video-motion@0.3.0` (only after the user says yes) as the CLI"
 }
