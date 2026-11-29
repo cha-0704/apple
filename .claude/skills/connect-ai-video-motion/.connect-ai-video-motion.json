@@ -1,0 +1,7 @@
+{
+  "package": "connect-ai-video-motion",
+  "version": "0.3.0",
+  "kit": null,
+  "installedAt": "2026-11-29T09:31:54.374Z",
+  "note": "kit path is per-machine; when missing, use `npx -y connect-ai-video-motion@0.3.0` as the CLI"
+}
