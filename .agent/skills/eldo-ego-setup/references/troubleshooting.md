@@ -15,7 +15,7 @@ connect-ai-developer 같은 에이전트가 `[cab] CAB_...` 형태로 알려 줘
 - **"ELDO is not installed"인데 깔았어요**
   - ELDO를 한 번도 안 열었으면 엔진이 아직 안 깔렸을 수 있어요. 한 번 열어 주세요.
   - `%LOCALAPPDATA%\ELDO\` 폴더가 있는지 확인해요.
-  - 그래도 안 되면 `npx github:wonseokjung/eldo doctor` 결과를 보여 달라고 해요.
+  - 그래도 안 되면 SKILL.md 4단계의 커밋 고정 `doctor` 명령을 대표님이 직접 돌린 뒤, 그 결과를 보여 달라고 해요.
 - **SmartScreen에 "실행" 버튼이 없어요**: **추가 정보**를 먼저 눌러야 나와요. 회사 PC라 정책으로 막혀 있으면 관리자에게 물어봐야 해요.
 - **백신이 파일을 지웠어요**: 공식 주소에서 다시 받아요. 그래도 지우면 백신 회사에 오탐 신고를 하라고 안내해요. 백신을 끄라고는 하지 않아요.
 - **ego-browser 명령을 못 찾아요**: Ego Lite 설치 후 PowerShell을 새로 열어요. 새로 열어야 PATH가 반영돼요.

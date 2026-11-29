@@ -50,10 +50,12 @@ python -I scripts/check_installer.py "<올린 파일 경로>"
 - 비밀번호·인증 코드는 에이전트에게 알려 주지 말고 브라우저에 직접 쳐야 해요.
 
 ### 4단계: 잘 깔렸는지 확인
-대표님 PC의 터미널(PowerShell)에서 실행해요. 명령을 대신 돌릴 수 있는 환경이면 **돌리기 전에 대표님께 먼저 물어봐요.** `npx`는 인터넷에서 코드를 받아 실행하기 때문이에요.
+대표님 PC의 터미널(PowerShell)에서 대표님이 직접 실행해요. `npx github:...`는 깃허브에서 코드를 받아 **바로 실행**하는 명령이라 두 가지를 지켜요.
+- **커밋을 고정해요.** 주소 끝의 `#e4a1385…`가 그 역할이에요. 고정하지 않으면 실행할 때마다 그 시점의 최신 코드가 돌아서, 어제와 오늘 다른 코드가 실행될 수 있어요. 이 값은 2026-11-29에 확인한 커밋이에요. 바꿀 때는 https://github.com/wonseokjung/eldo/commits 에서 새 커밋을 확인하고 대표님이 고르게 해요.
+- **에이전트는 혼자 돌리지 않아요.** 에이전트가 명령을 돌릴 수 있는 환경이어도, 실행할 명령 전체를 그대로 보여 주고 대표님이 "실행해" 하신 다음에만 돌려요. 받은 명령의 인자를 바꾸거나 붙이지 않아요.
 
 ```bash
-npx github:wonseokjung/eldo doctor
+npx github:wonseokjung/eldo#e4a13854ea091cc5e8317cc042dcc406119c41e7 doctor
 ```
 ELDO, 코딩 에이전트(Claude Code·안티그래비티 등), 설치된 스킬 상태를 보여 줘요.
 
@@ -67,9 +69,9 @@ ELDO 윈도우판은 보통 `%LOCALAPPDATA%\ELDO\` 아래에 설치돼요. 에�
 ### 5단계: 에이전트와 연결
 1. 먼저 미리보기로 무엇이 깔릴지 보여 줘요. 기본값이 dry-run이라 아무것도 설치되지 않아요.
    ```bash
-   npx github:wonseokjung/eldo hire --team solo-founder --dry-run
+   npx github:wonseokjung/eldo#e4a13854ea091cc5e8317cc042dcc406119c41e7 hire --team solo-founder --dry-run
    ```
-2. 대표님이 좋다고 하면 `--dry-run` 대신 `--yes`로 실행해요.
+2. 대표님이 미리보기를 보고 좋다고 하면 `--dry-run` 대신 `--yes`로 실행해요. 커밋 고정(`#…`)은 그대로 둬요.
 3. 브라우저를 직접 고르고 싶으면 환경 변수 `CONNECT_AI_BROWSER=cab`(ELDO) 또는 `ego`(Ego Lite)를 쓰거나, connect-ai-developer에서 `--via cab` / `--via ego`를 붙여요.
 
 ## 마무리 출력 형식
@@ -92,5 +94,5 @@ ELDO 윈도우판은 보통 `%LOCALAPPDATA%\ELDO\` 아래에 설치돼요. 에�
 - 설치 파일을 클라우드에서 실행하지 않아요. 확인만 하고, 설치는 대표님 PC에서 해요.
 - 비밀번호, 2단계 인증 코드, 카드 번호를 대신 입력하거나 채팅으로 받지 않아요.
 - 백신·SmartScreen을 끄라고 권하지 않아요.
-- `npx`, `hire --yes`처럼 무언가를 설치하는 명령은 대표님이 좋다고 한 다음에만 돌려요.
+- `npx`, `hire --yes`처럼 코드를 받아 실행하거나 무언가를 설치하는 명령은 커밋을 고정한 정확한 명령을 보여 주고, 대표님이 좋다고 한 다음에만 돌려요.
 - 쉬운 말로 설명해요. 필요하면 "SHA-256 = 파일 지문"처럼 짧게 풀어서 써요.
