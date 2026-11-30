@@ -25,6 +25,10 @@ python auto_shorts.py --topic "돈에 관한 심리 45초 일본어 숏츠 대�
 ```bash
 python auto_shorts.py --topics topics.example.txt
 ```
+휴대폰 앱(쇼츠 스튜디오 🇯🇵 탭)에서 만든 대본으로 (LM Studio 없이, VOICEVOX만 켜 두면 돼요):
+```bash
+python auto_shorts.py --script 대본.txt
+```
 
 ## 결과물 — 편마다 `output/날짜_시간_번호/` 폴더
 | 파일 | 내용 |

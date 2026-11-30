@@ -5,6 +5,7 @@ auto_shorts.py  —  LM Studio 대본 → VOICEVOX 음성 → 상단 자막(.ass
   python auto_shorts.py                         # 아래 TOPIC 으로 1편
   python auto_shorts.py --topic "돈에 관한 심리"   # 주제만 바꿔서 1편
   python auto_shorts.py --topics topics.txt     # 한 줄에 주제 하나, 여러 편 한 번에
+  python auto_shorts.py --script 폰대본.txt       # 휴대폰 앱(쇼츠 스튜디오)에서 만든 대본으로 (LM Studio 없이)
 필요:  pip install requests   /   LM Studio 서버(1234) + VOICEVOX(50021) 켜두기 / ffmpeg 설치
 """
 import argparse, json, os, random, re, shutil, subprocess, sys, wave
@@ -41,16 +42,17 @@ class StopRun(Exception):
 
 
 # ---------- 준비 점검 ----------
-def check_servers():
+def check_servers(need_lm=True):
     """대본부터 쓰고 나서 VOICEVOX가 꺼져 있으면 시간 낭비라, 시작 전에 둘 다 확인"""
     try:
         requests.get(f"{VV_URL}/version", timeout=5).raise_for_status()
     except requests.RequestException:
         sys.exit("❌ VOICEVOX(50021)에 연결 못 함 → VOICEVOX 앱을 켜두세요.")
-    try:
-        requests.get(LM_URL.replace("/chat/completions", "/models"), timeout=5)
-    except requests.RequestException:
-        sys.exit("❌ LM Studio(1234)에 연결 못 함 → LM Studio에서 Start Server를 누르세요.")
+    if need_lm:  # 휴대폰 대본(--script)으로 만들 땐 LM Studio가 필요 없음
+        try:
+            requests.get(LM_URL.replace("/chat/completions", "/models"), timeout=5)
+        except requests.RequestException:
+            sys.exit("❌ LM Studio(1234)에 연결 못 함 → LM Studio에서 Start Server를 누르세요.")
     if not shutil.which("ffmpeg"):
         print("⚠️ ffmpeg가 없어요. 음성·자막까지만 만들고 영상 합성은 건너뜁니다.")
 
@@ -249,23 +251,28 @@ def make_video(total, out):
 
 
 # ---------- 5. 업로드 문구 ----------
-def make_upload_text(model, lines, credit, out):
+def make_upload_text(model, lines, credit, out, meta=None):
     print("\n5️⃣  제목·설명·해시태그 작성 중...")
-    meta = {}
-    try:
-        text = chat(model,
-                    "あなたはYouTubeショートの運用担当です。JSONだけを出力してください。",
-                    "次の台本のショート動画に付ける {\"title\": 40文字以内の日本語タイトル, "
-                    "\"description\": 2〜3文の日本語説明, \"hashtags\": [#付き日本語ハッシュタグ5個]} "
-                    "をJSONで作って。誇張や嘘は禁止。\n\n" + "\n".join(l.replace("/", "") for l in lines),
-                    0.7)
-        m = re.search(r"\{.*\}", text, flags=re.S)
-        meta = json.loads(m.group(0)) if m else {}
-    except (StopRun, ValueError, requests.RequestException) as e:
-        print(f"  (자동 작성 실패, 기본 문구 사용: {e})")
+    if not meta and model:  # 휴대폰 대본에 이미 들어 있으면 그걸 쓰고, 없으면 LM Studio에 요청
+        try:
+            text = chat(model,
+                        "あなたはYouTubeショートの運用担当です。JSONだけを出力してください。",
+                        "次の台本のショート動画に付ける {\"title\": 40文字以内の日本語タイトル, "
+                        "\"description\": 2〜3文の日本語説明, \"hashtags\": [#付き日本語ハッシュタグ5個]} "
+                        "をJSONで作って。誇張や嘘は禁止。\n\n" + "\n".join(l.replace("/", "") for l in lines),
+                        0.7)
+            m = re.search(r"\{.*\}", text, flags=re.S)
+            meta = json.loads(m.group(0)) if m else {}
+        except (StopRun, ValueError, requests.RequestException) as e:
+            print(f"  (자동 작성 실패, 기본 문구 사용: {e})")
+    if not isinstance(meta, dict):
+        meta = {}
     title = str(meta.get("title") or lines[0].replace("/", ""))[:100]
     desc = str(meta.get("description") or "")
-    tags = [t if str(t).startswith("#") else f"#{t}" for t in (meta.get("hashtags") or [])][:8]
+    raw_tags = meta.get("hashtags") or []
+    if isinstance(raw_tags, str):  # 모델이 목록 대신 "#a #b" 한 줄로 줄 때
+        raw_tags = raw_tags.split()
+    tags = [t if str(t).startswith("#") else f"#{t}" for t in raw_tags][:8]
     if "#shorts" not in [t.lower() for t in tags]:
         tags.append("#shorts")
     body = "\n".join([
@@ -280,18 +287,39 @@ def make_upload_text(model, lines, credit, out):
 
 
 # ---------- 실행 ----------
-def run_one(model, topic, credit, index=1):
+def read_phone_script(path):
+    """휴대폰 앱이 내보낸 대본 파일: '# topic:', '# title:', '# description:', '# hashtags:' 머리줄 + 대본 줄"""
+    meta, body = {}, []
+    with open(path, encoding="utf-8-sig") as f:
+        for raw in f:
+            ln = raw.strip()
+            m = re.match(r"^#\s*(topic|title|description|hashtags)\s*:\s*(.*)$", ln, flags=re.I)
+            if m:
+                meta[m.group(1).lower()] = m.group(2).strip()
+            elif ln and not ln.startswith("#"):
+                body.append(ln)
+    lines = clean_lines("\n".join(body))[:MAX_LINES]
+    if not lines:
+        raise StopRun(f"{os.path.basename(path)} 에서 일본어 대본 줄을 못 찾았어요.")
+    topic = meta.pop("topic", "") or os.path.splitext(os.path.basename(path))[0]
+    return topic, lines, meta
+
+
+def run_one(model, topic, credit, index=1, lines=None, meta=None):
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     out = os.path.join(HERE, "output", f"{stamp}_{index:02d}")
     os.makedirs(out, exist_ok=True)
     print(f"\n🎬 [{index}] {topic}\n   → {out}")
-    lines = get_script(model, topic)
+    if lines is None:
+        lines = get_script(model, topic)
+    else:
+        print("1️⃣  휴대폰 대본 사용:\n  " + "\n  ".join(lines))
     with open(os.path.join(out, "script.txt"), "w", encoding="utf-8") as f:
         f.write(f"# {topic}\n" + "\n".join(lines) + "\n")
     timings, total = make_voice(lines, out)
     make_ass(timings, total, credit, out)
     make_video(total, out)
-    make_upload_text(model, lines, credit, out)
+    make_upload_text(model, lines, credit, out, meta)
     return out
 
 
@@ -299,7 +327,25 @@ def main():
     ap = argparse.ArgumentParser(description="일본어 쇼츠 자동 생성")
     ap.add_argument("--topic", help="주제 1개 (없으면 맨 위 TOPIC)")
     ap.add_argument("--topics", help="주제 파일 (한 줄에 하나, #으로 시작하면 무시)")
+    ap.add_argument("--script", nargs="+", metavar="대본.txt",
+                    help="휴대폰 앱(쇼츠 스튜디오)에서 내보낸 대본 파일. 여러 개 가능. LM Studio 없이 음성·영상만 만듦")
     args = ap.parse_args()
+
+    if args.script:
+        check_servers(need_lm=False)
+        credit = f"VOICEVOX:{speaker_name(SPEAKER)}"
+        done, failed = [], []
+        for i, path in enumerate(args.script, 1):
+            try:
+                topic, lines, meta = read_phone_script(path)
+                done.append(run_one(None, topic, credit, i, lines=lines, meta=meta))
+            except (StopRun, OSError, requests.RequestException, subprocess.CalledProcessError) as e:
+                print(f"❌ [{i}] {path} 실패: {e}")
+                failed.append(path)
+        print(f"\n✅ 끝! 성공 {len(done)}편 / 실패 {len(failed)}편 → {os.path.join(HERE, 'output')}")
+        if failed and not done:
+            sys.exit(1)
+        return
 
     if args.topics:
         with open(args.topics, encoding="utf-8") as f:
