@@ -10,13 +10,15 @@
 set -euo pipefail
 
 DEST="${VIDEO_USE_DIR:-$HOME/Developer/video-use}"
+# 검토하고 테스트한 커밋에 고정합니다. 업데이트는 새 커밋을 검토한 뒤 이 값을 바꿔서만 합니다.
+VIDEO_USE_REF="${VIDEO_USE_REF:-43cfc566833548093455c9d4a46bd69913b7e552}"
 
-if [ -d "$DEST/.git" ]; then
-  git -C "$DEST" pull --ff-only -q
-else
+if [ ! -d "$DEST/.git" ]; then
   mkdir -p "$(dirname "$DEST")"
   git clone -q https://github.com/browser-use/video-use "$DEST"
 fi
+git -C "$DEST" fetch -q origin
+git -C "$DEST" checkout -q --detach "$VIDEO_USE_REF"
 
 if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
   if command -v apt-get >/dev/null; then
