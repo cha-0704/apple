@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>착하게 살았는데 왜 나만 손해볼까 — 착함과 어리석음의 차이 · collage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Black+Han+Sans&family=Gaegu:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<style>*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;background:#000}
+#main{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic","WenQuanYi Zen Hei",sans-serif;word-break:keep-all}
+.bg{position:absolute;inset:0}
+.clip{visibility:hidden}
+.scene{position:absolute;inset:0;animation:sceneIn .55s cubic-bezier(.2,.8,.2,1) both,sceneOut .45s ease-in forwards}
+.stage{position:absolute;left:160px;right:160px;top:130px;bottom:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;text-align:center}
+.chap{position:absolute;left:72px;top:56px;font-size:30px;font-weight:700;letter-spacing:.02em}
+.brand{position:absolute;right:72px;top:58px;font-size:24px;font-weight:900;letter-spacing:.3em;opacity:.55;z-index:5}
+
+/* 자막 */
+.cap{position:absolute;left:0;right:0;bottom:62px;display:flex;justify-content:center;z-index:10}
+.cap span{max-width:1500px;font-size:40px;line-height:1.4;font-weight:700;padding:14px 30px;border-radius:14px;text-align:center}
+
+/* 진행바(끝까지 보게 만드는 장치: 남은 분량이 보임) */
+.progress{position:absolute;left:0;right:0;top:0;height:8px;z-index:20}
+.progress i{display:block;height:100%;transform-origin:0 50%;animation:grow linear both}
+
+/* 공통 요소 */
+.kicker{font-size:40px;font-weight:700}
+.note{font-size:42px;font-weight:700}
+.source{font-size:24px;opacity:.6}
+.headline{font-size:68px;font-weight:900;line-height:1.25;max-width:1500px}
+.num .big{font-size:230px;font-weight:900;line-height:1;display:flex;align-items:baseline;justify-content:center}
+.num .unit{font-size:96px;margin-left:12px}
+.num .lbl{font-size:40px;font-weight:700;margin-top:18px}
+.stamp{font-size:84px;font-weight:900;padding:10px 46px;transform:rotate(var(--rot))}
+.compare{display:flex;gap:64px;justify-content:center;width:100%}
+.card{flex:0 1 640px;padding:44px 40px;border-radius:28px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.clabel{font-size:40px;font-weight:700}
+.cval{position:relative;font-size:150px;font-weight:900;line-height:1.05;min-height:160px}
+.cval .unit{font-size:64px;margin-left:8px}
+.csub{font-size:32px;opacity:.85}
+.qmark{position:absolute;left:0;right:0;text-align:center}
+.list{list-style:none;display:flex;flex-direction:column;gap:22px;align-items:flex-start}
+.list li{font-size:52px;font-weight:700;padding:14px 34px;border-radius:16px}
+.bars{width:1400px;display:flex;flex-direction:column;gap:34px}
+.bar{display:grid;grid-template-columns:340px 1fr 220px;align-items:center;gap:26px}
+.blabel{font-size:38px;font-weight:700;text-align:right}
+.btrack{height:64px;border-radius:12px;overflow:hidden}
+.bfill{height:100%;transform-origin:0 50%}
+.bval{font-size:44px;font-weight:900;text-align:left}
+.formula{font-size:70px;font-weight:900;padding:30px 56px;border-radius:24px}
+.formula .hl{display:inline-block;padding:0 12px;border-radius:12px}
+.quiz{display:flex;flex-direction:column;gap:44px;align-items:center}
+.qq{font-size:66px;font-weight:900}
+.opts{display:flex;gap:40px}
+.opt{font-size:52px;font-weight:700;padding:20px 48px;border-radius:999px}
+.cdwrap{position:relative;height:200px;width:200px}
+.cd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:170px;font-weight:900;opacity:0}
+.chart svg{display:block}
+.curve .ln{fill:none;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.4s cubic-bezier(.5,0,.3,1) both}
+.curve .gl{stroke-width:2}
+.curve .ax{font-size:26px;font-weight:700}
+.curve .lb{font-size:44px;font-weight:900}
+.curve .lab{animation:fadeIn .6s both}
+.curve .hlzone{opacity:0;animation:pulseZone 1.6s ease-out both}
+
+/* 숫자 롤링 카운터 */
+.roll{display:inline-flex;align-items:baseline}
+.dg{display:inline-block;height:1em;line-height:1em;overflow:hidden;vertical-align:baseline}
+.strip{display:block;animation:roll 1.3s cubic-bezier(.15,.85,.25,1) both}
+.strip b{display:block;height:1em;font-weight:inherit}
+
+/* 키프레임 */
+@keyframes sceneIn{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
+@keyframes sceneOut{to{opacity:0;transform:scale(.985)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes roll{from{transform:translateY(0)}to{transform:translateY(calc(var(--d) * -1em))}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes up{from{opacity:0;transform:translateY(40px) rotate(var(--tilt,0deg))}to{opacity:1;transform:rotate(var(--tilt,0deg))}}
+@keyframes left{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.6) rotate(var(--tilt,0deg))}60%{opacity:1;transform:scale(1.06) rotate(var(--tilt,0deg))}100%{opacity:1;transform:scale(1) rotate(var(--tilt,0deg))}}
+@keyframes stamp{0%{opacity:0;transform:scale(2.6) rotate(var(--rot))}55%{opacity:1;transform:scale(.92) rotate(var(--rot))}100%{opacity:1;transform:scale(1) rotate(var(--rot))}}
+@keyframes out{to{opacity:0;transform:scale(.6)}}
+@keyframes blink{0%{opacity:0;transform:scale(1.6)}15%{opacity:1;transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:scale(.8)}}
+@keyframes pulseZone{0%{opacity:0}30%{opacity:.5}100%{opacity:.22}}
+@keyframes hl{from{background-size:0 100%}to{background-size:100% 100%}}
+.a-up{animation:up .7s cubic-bezier(.2,.8,.2,1) both}
+.a-fade{animation:fadeIn .5s both}
+.a-left{animation:left .6s cubic-bezier(.2,.8,.2,1) both}
+.a-pop{animation:pop .7s cubic-bezier(.2,.8,.2,1) both}
+.a-stamp{animation:stamp .55s cubic-bezier(.3,.7,.3,1.2) both}
+.a-out{animation:out .35s ease-in both;animation-fill-mode:forwards}
+.a-blink{animation:blink 1s ease-out both}
+.a-grow{animation:grow 1.1s cubic-bezier(.2,.8,.2,1) both}
+.a-hl{background-repeat:no-repeat;animation:hl .6s ease-out both}
+/* 콜라주: 크라프트지 배경 + 종이조각·마스킹테이프·하프톤·협박편지 타이포 */
+.collage{--ink:#1b1b1b;--paper:#fffdf6;--red:#e63946;--yel:#ffd23f;--blu:#3a86ff;--grn:#2ec4b6;--kraft:#e8d9bd}
+.collage #main{color:var(--ink);font-family:"Black Han Sans","Pretendard","Noto Sans KR","WenQuanYi Zen Hei",sans-serif}
+.collage .bg{background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .12 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)'/%3E%3C/svg%3E"),
+  radial-gradient(1200px 800px at 50% 40%,#f2e6cf,var(--kraft) 70%,#d6c29d)}
+.collage .bg::after{content:"";position:absolute;inset:0;background:radial-gradient(rgba(0,0,0,.09) 1.4px,transparent 1.6px) 0 0/22px 22px;mask:linear-gradient(115deg,#000 0 18%,transparent 40% 70%,#000 92%)}
+.collage .chap{background:var(--ink);color:var(--yel);padding:10px 26px;transform:rotate(-2deg);font-family:"Black Han Sans","WenQuanYi Zen Hei",sans-serif;font-weight:400;box-shadow:4px 4px 0 var(--red)}
+.collage .brand{color:var(--ink);opacity:.75;font-family:"Black Han Sans","WenQuanYi Zen Hei",sans-serif;font-weight:400}
+.collage .cap span{background:var(--paper);color:var(--ink);border-radius:2px;font-family:"Pretendard","Noto Sans KR","WenQuanYi Zen Hei",sans-serif;box-shadow:6px 6px 0 rgba(0,0,0,.85);transform:rotate(-.6deg)}
+.collage .progress{background:rgba(0,0,0,.12);height:12px}
+.collage .progress i{background:repeating-linear-gradient(45deg,var(--red) 0 14px,var(--yel) 14px 28px)}
+
+/* 장식 */
+.collage .dc{position:absolute;display:block;transform:rotate(var(--r));pointer-events:none;opacity:.9}
+.collage .dc.tape{width:230px;height:56px;background:rgba(255,210,63,.55);box-shadow:0 1px 3px rgba(0,0,0,.15);clip-path:polygon(3% 0,97% 4%,100% 50%,96% 100%,2% 96%,0 50%)}
+.collage .dc.dots{width:260px;height:260px;border-radius:50%;background:radial-gradient(var(--red) 3.5px,transparent 4px) 0 0/18px 18px;opacity:.55}
+.collage .dc.scrap{width:300px;height:190px;background:var(--blu);clip-path:polygon(0 8%,12% 0,40% 6%,70% 0,100% 10%,95% 40%,100% 75%,88% 100%,50% 94%,15% 100%,0 80%,5% 45%);opacity:.75}
+.collage .dc.scrap2{width:220px;height:260px;background:repeating-linear-gradient(0deg,#fff 0 30px,#cfe3ff 30px 32px);clip-path:polygon(6% 0,100% 3%,94% 30%,100% 62%,92% 100%,0 96%,5% 55%,0 20%);box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.collage .dc.circle{width:170px;height:170px;border-radius:50%;border:10px solid var(--grn);opacity:.7}
+
+/* 요소 */
+.collage .kicker{background:var(--ink);color:#fff;padding:10px 30px;font-weight:400;transform:rotate(var(--tilt));letter-spacing:.06em}
+.collage .note{font-family:"Gaegu","Nanum Pen Script","WenQuanYi Zen Hei",cursive;font-size:54px;color:var(--ink);background:var(--yel);padding:8px 34px;transform:rotate(var(--tilt));box-shadow:5px 5px 0 var(--ink)}
+.collage .source{font-family:"Pretendard","Noto Sans KR","WenQuanYi Zen Hei",sans-serif;color:var(--ink)}
+.collage .headline{font-weight:400;background:var(--paper);padding:26px 44px;box-shadow:10px 10px 0 var(--ink);font-size:64px;transform:rotate(var(--tilt))}
+.collage .headline::first-line{color:var(--red)}
+.collage .ransom{display:inline-flex;align-items:center;gap:6px}
+.collage .rl{display:inline-block;padding:4px 16px;line-height:1.05;transform:rotate(var(--r));box-shadow:5px 6px 0 rgba(0,0,0,.25);animation:stick .45s cubic-bezier(.3,.7,.3,1.3) both}
+.collage .rl.c1{background:var(--paper);color:var(--ink)}
+.collage .rl.c2{background:var(--ink);color:#fff}
+.collage .rl.c3{background:var(--red);color:#fff}
+.collage .rl.c4{background:var(--yel);color:var(--ink)}
+.collage .rl.c5{background:var(--blu);color:#fff}
+.collage .sp{width:30px}
+.collage .num .big{font-weight:400;font-size:190px}
+.collage .num .unit{font-size:110px;color:var(--red);margin-left:20px}
+.collage .num .lbl{font-family:"Pretendard","Noto Sans KR","WenQuanYi Zen Hei",sans-serif;font-weight:900;background:var(--paper);padding:10px 30px;box-shadow:6px 6px 0 var(--ink)}
+.collage .num.tone-danger .unit{color:var(--red)}
+.collage .stamp{font-weight:400;color:var(--red);border:10px double var(--red);border-radius:14px;background:rgba(255,253,246,.35);mix-blend-mode:multiply;letter-spacing:.06em}
+.collage .card{position:relative;background:var(--paper);border-radius:3px;box-shadow:0 18px 30px rgba(0,0,0,.22),8px 8px 0 var(--ink);padding:60px 40px 40px}
+.collage .card::before{content:"";position:absolute;top:-24px;left:50%;width:190px;height:50px;margin-left:-95px;background:rgba(255,210,63,.7);transform:rotate(-4deg);clip-path:polygon(3% 0,97% 4%,100% 50%,96% 100%,2% 96%,0 50%)}
+.collage .card.tone-hot{background:var(--paper);outline:6px solid var(--red);outline-offset:-18px}
+.collage .card.tone-hot .cval{color:var(--red)}
+.collage .card.tone-cold .cval{color:var(--blu)}
+.collage .card.tone-dim .cval{color:#55504a}
+.collage .cval{font-weight:400}
+.collage .clabel{font-weight:400}
+.collage .csub{font-family:"Gaegu","WenQuanYi Zen Hei",cursive;font-size:38px}
+.collage .list li{background:var(--paper);font-weight:400;box-shadow:6px 6px 0 var(--ink);border-left:16px solid var(--red)}
+.collage .list li:nth-child(2n){transform:rotate(-1deg);border-left-color:var(--blu)}
+.collage .list li:nth-child(3n){border-left-color:var(--yel)}
+.collage .bars{background:var(--paper);padding:40px 50px;box-shadow:10px 10px 0 var(--ink);transform:rotate(var(--tilt))}
+.collage .blabel,.collage .bval{font-weight:400}
+.collage .btrack{background:repeating-linear-gradient(-45deg,#eee 0 10px,#e2ddd2 10px 20px);border-radius:0}
+.collage .bfill{clip-path:polygon(0 0,100% 6%,98% 50%,100% 94%,0 100%)}
+.collage .bar.tone-dim .bfill{background:#8d8579}
+.collage .bar.tone-hot .bfill{background:var(--grn)}
+.collage .bar.tone-danger .bfill{background:var(--red)}
+.collage .bar.tone-danger .bval{color:var(--red)}
+.collage .formula{background:var(--paper);font-weight:400;box-shadow:10px 10px 0 var(--ink);border-radius:0;transform:rotate(var(--tilt))}
+.collage .formula .hl{background-image:linear-gradient(var(--yel),var(--yel));color:var(--red)}
+.collage .qq{font-weight:400;background:var(--paper);padding:20px 40px;box-shadow:8px 8px 0 var(--ink)}
+.collage .opt{font-weight:400;background:var(--yel);border-radius:4px;box-shadow:6px 6px 0 var(--ink)}
+.collage .opt:nth-child(2){background:var(--blu);color:#fff}
+.collage .opt:nth-child(3){background:var(--grn)}
+.collage .cd{color:var(--red);font-weight:400;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}
+.collage .chart{background:var(--paper) linear-gradient(#cfe3ff 1px,transparent 1px) 0 0/40px 40px;padding:20px;box-shadow:10px 10px 0 var(--ink);transform:rotate(var(--tilt))}
+.collage .curve .gl{stroke:#9fb6d6}
+.collage .curve .ax{fill:#55504a;font-family:"Gaegu","WenQuanYi Zen Hei",cursive;font-size:32px}
+.collage .curve .ln.simple{stroke:#55504a;stroke-width:8}
+.collage .curve .ln.comp{stroke:var(--red);stroke-width:12}
+.collage .curve .lb{font-weight:400;font-family:"Black Han Sans","WenQuanYi Zen Hei",sans-serif}
+.collage .curve .lb.comp{fill:var(--red)}
+.collage .curve .lb.simple{fill:#55504a}
+.collage .curve .hlzone{fill:var(--yel)}
+@keyframes stick{0%{opacity:0;transform:scale(1.8) rotate(calc(var(--r) + 20deg))}100%{opacity:1;transform:scale(1) rotate(var(--r))}}
+</style></head>
+<body class="collage">
+<div id="main" data-composition-id="main" data-start="0" data-duration="355.752" data-width="1920" data-height="1080">
+<div class="bg"></div>
+<div class="brand">NOMADMARK</div>
+<section class="clip scene" id="s00" data-start="0.000" data-duration="27.411" data-track-index="1" style="animation-delay:0.000s,26.961s"><i class="dc scrap" style="left:11%;top:11%;--r:-17deg"></i><i class="dc tape" style="left:7%;top:67%;--r:37deg"></i><i class="dc scrap2" style="left:4%;top:26%;--r:-34deg"></i><i class="dc scrap2" style="left:81%;top:18%;--r:-10deg"></i><i class="dc dots" style="left:1%;top:11%;--r:-23deg"></i><div class="chap">공감</div><div class="stage"><div class="el kicker a-up" style="--tilt:-2.0deg;animation-delay:0.000s">평생 양보했는데…</div><div class="el headline a-pop" style="--tilt:-2.1deg;animation-delay:4.410s">착하게 살았는데 왜 나만 손해볼까</div><div class="el note a-up" style="--tilt:0.2deg;animation-delay:17.089s">내가 힘들 땐 아무도 묻지 않았다</div></div></section><section class="clip scene" id="s01" data-start="27.411" data-duration="25.130" data-track-index="1" style="animation-delay:27.411s,52.091s"><i class="dc tape" style="left:85%;top:4%;--r:32deg"></i><i class="dc scrap" style="left:-4%;top:67%;--r:-13deg"></i><i class="dc circle" style="left:14%;top:39%;--r:-27deg"></i><i class="dc dots" style="left:90%;top:32%;--r:18deg"></i><i class="dc scrap2" style="left:93%;top:34%;--r:2deg"></i><div class="chap">공감</div><div class="stage"><ul class="el list"><li class="a-left" style="animation-delay:30.592s">1  공감 — 억울함은 왜 생길까</li><li class="a-left" style="animation-delay:35.002s">2  극복 — 착함과 어리석음의 차이</li><li class="a-left" style="animation-delay:39.762s">3  치유 — 이제는 나를 먼저</li><li class="a-left" style="animation-delay:45.225s">🔒 오늘 밤 거울 앞에서 할 한 문장</li></ul></div></section><section class="clip scene" id="s02" data-start="52.541" data-duration="33.048" data-track-index="1" style="animation-delay:52.541s,85.139s"><i class="dc circle" style="left:82%;top:68%;--r:34deg"></i><i class="dc scrap2" style="left:82%;top:79%;--r:-25deg"></i><i class="dc dots" style="left:94%;top:19%;--r:21deg"></i><i class="dc dots" style="left:7%;top:62%;--r:19deg"></i><i class="dc scrap2" style="left:-1%;top:66%;--r:-4deg"></i><div class="chap">1  공감</div><div class="stage"><div class="el kicker a-up" style="--tilt:1.8deg;animation-delay:52.891s">억울함의 정체</div><div class="el headline a-pop" style="--tilt:-2.5deg;animation-delay:74.740s">억울함 = 내 진심이 존중받지 못했다는 신호</div><div class="el note a-up" style="--tilt:0.8deg;animation-delay:80.729s">그만큼 진심으로 살아왔다는 증거</div></div></section><section class="clip scene" id="s03" data-start="85.589" data-duration="20.739" data-track-index="1" style="animation-delay:85.589s,105.878s"><i class="dc scrap2" style="left:10%;top:46%;--r:-33deg"></i><i class="dc scrap" style="left:81%;top:-1%;--r:15deg"></i><i class="dc circle" style="left:90%;top:28%;--r:24deg"></i><i class="dc dots" style="left:9%;top:50%;--r:-8deg"></i><i class="dc tape" style="left:86%;top:85%;--r:-1deg"></i><div class="chap">1  공감</div><div class="stage"><div class="el quiz" style="--tilt:-1.0deg;"><div class="qq a-up" style="animation-delay:88.946s">살면서 언제 가장 억울하셨나요?</div><div class="opts"><span class="opt a-pop" style="animation-delay:89.446s">💬 댓글 한 줄</span><span class="opt a-pop" style="animation-delay:89.746s">🤝 서로 위로</span></div><div class="cdwrap"><span class="cd a-blink" style="animation-delay:102.878s">3</span><span class="cd a-blink" style="animation-delay:103.878s">2</span><span class="cd a-blink" style="animation-delay:104.878s">1</span></div></div></div></section><section class="clip scene" id="s04" data-start="106.328" data-duration="33.200" data-track-index="1" style="animation-delay:106.328s,139.078s"><i class="dc circle" style="left:86%;top:11%;--r:1deg"></i><i class="dc scrap" style="left:88%;top:74%;--r:20deg"></i><i class="dc scrap2" style="left:92%;top:57%;--r:33deg"></i><i class="dc scrap2" style="left:-0%;top:40%;--r:16deg"></i><i class="dc circle" style="left:-1%;top:47%;--r:-23deg"></i><div class="chap">2  극복</div><div class="stage"><div class="el kicker a-up" style="--tilt:1.6deg;animation-delay:110.386s">애덤 그랜트 『기브 앤 테이크』</div><div class="el compare"><div class="card tone-dim a-pop" style="--tilt:-2.3deg;animation-delay:120.059s"><div class="clabel">나를 버리며 주는 사람</div><div class="cval"><span class="a-fade" style="animation-delay:120.359s"><span class="roll "><span class="sym">😞</span></span><span class="unit"></span></span></div><div class="csub">지치고, 이용당하고, 억울해짐</div></div><div class="card tone-hot a-pop" style="--tilt:-0.4deg;animation-delay:120.059s"><div class="clabel">나를 지키며 주는 사람</div><div class="cval"><span class="a-fade" style="animation-delay:120.359s"><span class="roll "><span class="sym">😊</span></span><span class="unit"></span></span></div><div class="csub">오래 베풀고, 존중받음</div></div></div><div class="el stamp a-stamp" style="--rot:-13.7deg;animation-delay:133.089s">차이 = 나를 지켰는가</div></div></section><section class="clip scene" id="s05" data-start="139.528" data-duration="21.797" data-track-index="1" style="animation-delay:139.528s,160.875s"><i class="dc dots" style="left:5%;top:57%;--r:10deg"></i><i class="dc scrap2" style="left:-0%;top:7%;--r:23deg"></i><i class="dc scrap" style="left:89%;top:10%;--r:11deg"></i><i class="dc scrap" style="left:11%;top:25%;--r:18deg"></i><i class="dc scrap2" style="left:95%;top:66%;--r:25deg"></i><div class="chap">2  극복</div><div class="stage"><div class="el kicker a-up" style="--tilt:-2.4deg;animation-delay:139.878s">착함이 어리석음이 되는 3가지 함정</div><ul class="el list"><li class="a-left" style="animation-delay:145.340s">① 싫어도 거절하지 못한다</li><li class="a-left" style="animation-delay:148.522s">② 말 안 해도 알아주길 바란다</li><li class="a-left" style="animation-delay:152.230s">③ 내 몫은 늘 맨 뒤로 미룬다</li></ul></div></section><section class="clip scene" id="s06" data-start="161.325" data-duration="27.586" data-track-index="1" style="animation-delay:161.325s,188.461s"><i class="dc scrap2" style="left:92%;top:41%;--r:-4deg"></i><i class="dc scrap2" style="left:91%;top:2%;--r:35deg"></i><i class="dc scrap" style="left:95%;top:32%;--r:-13deg"></i><i class="dc circle" style="left:10%;top:70%;--r:-31deg"></i><i class="dc scrap2" style="left:-3%;top:50%;--r:-40deg"></i><div class="chap">2  극복</div><div class="stage"><div class="el headline a-pop" style="--tilt:1.4deg;animation-delay:172.950s">사람은 말하지 않으면 정말로 모릅니다</div><div class="el note a-up" style="--tilt:2.8deg;animation-delay:177.184s">미워서가 아니라, 몰라서 못 챙긴 것</div><div class="el stamp a-stamp" style="--rot:-6.4deg;animation-delay:184.050s">억울함의 절반</div></div></section><section class="clip scene" id="s07" data-start="188.911" data-duration="27.059" data-track-index="1" style="animation-delay:188.911s,215.520s"><i class="dc circle" style="left:13%;top:25%;--r:-31deg"></i><i class="dc tape" style="left:7%;top:13%;--r:-38deg"></i><i class="dc circle" style="left:12%;top:29%;--r:11deg"></i><i class="dc scrap2" style="left:6%;top:54%;--r:39deg"></i><i class="dc scrap" style="left:90%;top:58%;--r:26deg"></i><div class="chap">3  치유</div><div class="stage"><div class="el kicker a-up" style="--tilt:-0.1deg;animation-delay:192.618s">치유 ① 감정에 이름 붙이기</div><div class="el headline a-pop" style="--tilt:-2.0deg;animation-delay:196.676s">&quot;아, 나 그때 서운했구나&quot;</div><div class="el source a-fade" style="animation-delay:203.016s">참고: 감정 명명(affect labeling) 연구 — UCLA 리버만 연구팀 등</div></div></section><section class="clip scene" id="s08" data-start="215.970" data-duration="26.031" data-track-index="1" style="animation-delay:215.970s,241.551s"><i class="dc dots" style="left:8%;top:49%;--r:-26deg"></i><i class="dc dots" style="left:6%;top:82%;--r:16deg"></i><i class="dc scrap" style="left:0%;top:9%;--r:-5deg"></i><i class="dc scrap" style="left:13%;top:26%;--r:-21deg"></i><i class="dc dots" style="left:83%;top:31%;--r:22deg"></i><div class="chap">3  치유</div><div class="stage"><div class="el kicker a-up" style="--tilt:-2.5deg;animation-delay:216.320s">치유 ② 작은 거절 연습</div><ul class="el list"><li class="a-left" style="animation-delay:226.192s">💬 &quot;이번에는 좀 어렵겠어&quot;</li><li class="a-left" style="animation-delay:228.496s">💬 &quot;생각해 보고 말해 줄게&quot;</li><li class="a-left" style="animation-delay:230.801s">💬 &quot;나도 요즘 좀 힘들어서 그래&quot;</li></ul><div class="el note a-up" style="--tilt:-1.2deg;animation-delay:233.456s">거절은 오래 좋은 사람으로 남는 방법</div></div></section><section class="clip scene" id="s09" data-start="242.001" data-duration="24.229" data-track-index="1" style="animation-delay:242.001s,265.780s"><i class="dc circle" style="left:94%;top:32%;--r:-30deg"></i><i class="dc scrap" style="left:10%;top:8%;--r:38deg"></i><i class="dc scrap" style="left:14%;top:32%;--r:5deg"></i><i class="dc circle" style="left:89%;top:67%;--r:-31deg"></i><i class="dc tape" style="left:84%;top:34%;--r:26deg"></i><div class="chap">3  치유</div><div class="stage"><div class="el kicker a-up" style="--tilt:-0.5deg;animation-delay:242.351s">치유 ③ 하루 하나, 내 몫</div><ul class="el list"><li class="a-left" style="animation-delay:246.585s">☕ 좋아하는 커피 한 잔</li><li class="a-left" style="animation-delay:246.935s">📺 보고 싶던 드라마 한 편</li><li class="a-left" style="animation-delay:247.285s">🚶 혼자 걷는 30분</li></ul><div class="el note a-up" style="--tilt:2.1deg;animation-delay:259.089s">나를 챙기는 것도 연습 — 늦지 않았습니다</div></div></section><section class="clip scene" id="s10" data-start="266.230" data-duration="22.299" data-track-index="1" style="animation-delay:266.230s,288.079s"><i class="dc circle" style="left:13%;top:90%;--r:1deg"></i><i class="dc tape" style="left:81%;top:72%;--r:-24deg"></i><i class="dc circle" style="left:11%;top:54%;--r:-20deg"></i><i class="dc circle" style="left:89%;top:44%;--r:16deg"></i><i class="dc scrap" style="left:83%;top:71%;--r:24deg"></i><div class="chap">3  치유</div><div class="stage"><div class="el headline a-pop" style="--tilt:-1.6deg;animation-delay:269.937s">착하게 산 세월은 손해가 아니었습니다</div><div class="el note a-up" style="--tilt:-0.9deg;animation-delay:283.318s">이제는 그 따뜻함을 나에게도</div></div></section><section class="clip scene" id="s11" data-start="288.529" data-duration="20.545" data-track-index="1" style="animation-delay:288.529s,308.624s"><i class="dc scrap2" style="left:3%;top:52%;--r:-4deg"></i><i class="dc scrap" style="left:-2%;top:75%;--r:-32deg"></i><i class="dc circle" style="left:82%;top:53%;--r:-32deg"></i><i class="dc scrap2" style="left:91%;top:81%;--r:-21deg"></i><i class="dc circle" style="left:85%;top:2%;--r:33deg"></i><div class="chap">오늘 밤의 한 문장</div><div class="stage"><div class="el kicker a-up" style="--tilt:2.8deg;animation-delay:291.710s">🪞 오늘 밤 거울 앞에서</div><div class="el headline a-pop" style="--tilt:-1.3deg;animation-delay:296.821s">&quot;그동안 정말 고생 많았어. 이제는 나도 내 편이 되어 줄게.&quot;</div></div></section><section class="clip scene" id="s12" data-start="309.074" data-duration="46.678" data-track-index="1" style="animation-delay:309.074s,355.302s"><i class="dc circle" style="left:82%;top:49%;--r:-30deg"></i><i class="dc scrap2" style="left:86%;top:23%;--r:-35deg"></i><i class="dc scrap" style="left:-2%;top:49%;--r:24deg"></i><i class="dc circle" style="left:85%;top:70%;--r:-8deg"></i><i class="dc dots" style="left:9%;top:53%;--r:-30deg"></i><div class="chap">정리</div><div class="stage"><ul class="el list"><li class="a-left" style="animation-delay:312.254s">① 억울함 = 진심으로 살아온 신호</li><li class="a-left" style="animation-delay:316.489s">② 착함 vs 어리석음 = 나를 지키며 주는가</li><li class="a-left" style="animation-delay:321.425s">③ 이제는 나를 먼저 챙겨도 된다</li></ul><div class="el note a-up" style="--tilt:2.5deg;animation-delay:325.483s">💌 고생한 친구에게 보내기   🔔 다음 편: 자식한테 말 못 하는 부모 심리</div><div class="el source a-fade" style="animation-delay:343.075s">마음이 많이 힘들 땐: 정신건강 상담전화 1577-0199</div></div></section>
+<div class="clip cap" data-start="0.000" data-duration="4.410" data-track-index="2"><span>평생 양보하고, 참고, 남 먼저 챙기며 살아왔는데.</span></div><div class="clip cap" data-start="4.410" data-duration="5.111" data-track-index="2"><span>돌아보니 남은 건 서운함뿐이라는 생각, 해보신 적 있으세요?</span></div><div class="clip cap" data-start="9.521" data-duration="7.568" data-track-index="2"><span>형제들 뒷바라지하고, 직장에서는 궂은일 도맡고, 자식들한테는 있는 거 없는 거 다 내줬는데.</span></div><div class="clip cap" data-start="17.089" data-duration="4.936" data-track-index="2"><span>정작 내가 힘들 때는, 아무도 먼저 물어봐 주지 않더라는 것.</span></div><div class="clip cap" data-start="22.025" data-duration="5.236" data-track-index="2"><span>오늘은 그 억울한 마음에 대해, 천천히 이야기해 보려고 합니다.</span></div><div class="clip cap" data-start="27.761" data-duration="2.831" data-track-index="2"><span>이 영상은 세 걸음으로 갑니다.</span></div><div class="clip cap" data-start="30.592" data-duration="4.410" data-track-index="2"><span>먼저, 그 억울함이 왜 생기는지 함께 들여다보고요.</span></div><div class="clip cap" data-start="35.002" data-duration="4.760" data-track-index="2"><span>다음으로, 착함과 어리석음이 어떻게 다른지 알아보고.</span></div><div class="clip cap" data-start="39.762" data-duration="5.463" data-track-index="2"><span>마지막으로, 이제는 나를 먼저 챙겨도 되는 이유를 이야기할게요.</span></div><div class="clip cap" data-start="45.225" data-duration="7.166" data-track-index="2"><span>그리고 영상 맨 끝에, 오늘 밤 거울 앞에서 꼭 해보셨으면 하는 한 문장을 알려드리겠습니다.</span></div><div class="clip cap" data-start="52.891" data-duration="5.463" data-track-index="2"><span>젊을 때는 바빠서 몰랐던 감정이, 나이가 들면 조용히 올라옵니다.</span></div><div class="clip cap" data-start="58.354" data-duration="7.041" data-track-index="2"><span>일에서 물러나고, 자식들이 떠나고, 시간이 생기면 지나온 날들을 돌아보게 되니까요.</span></div><div class="clip cap" data-start="65.395" data-duration="5.813" data-track-index="2"><span>그때 떠오르는 장면들이 있죠. 내가 참았던 순간, 내가 양보했던 순간.</span></div><div class="clip cap" data-start="71.208" data-duration="3.532" data-track-index="2"><span>그런데 억울함은 나쁜 감정이 아닙니다.</span></div><div class="clip cap" data-start="74.740" data-duration="5.989" data-track-index="2"><span>억울하다는 건, 내가 소중하게 여긴 마음이 존중받지 못했다는 신호예요.</span></div><div class="clip cap" data-start="80.729" data-duration="4.710" data-track-index="2"><span>그만큼 당신이 진심으로 살아왔다는 증거이기도 합니다.</span></div><div class="clip cap" data-start="85.939" data-duration="3.007" data-track-index="2"><span>잠깐, 여기서 여쭤보고 싶어요.</span></div><div class="clip cap" data-start="88.946" data-duration="3.708" data-track-index="2"><span>여러분은 살면서 언제 가장 억울하셨나요?</span></div><div class="clip cap" data-start="92.654" data-duration="10.324" data-track-index="2"><span>댓글로 한 줄만 남겨 주세요. 말로 꺼내는 것만으로도 마음이 한결 가벼워지고, 같은 마음인 분들이 서로 위로가 되어 드릴 수 있습니다.</span></div><div class="clip cap" data-start="106.678" data-duration="3.708" data-track-index="2"><span>그렇다면 착하게 사는 건 정말 손해일까요?</span></div><div class="clip cap" data-start="110.386" data-duration="9.673" data-track-index="2"><span>미국 와튼스쿨의 애덤 그랜트 교수는 『기브 앤 테이크』라는 책에서, 사람을 주는 사람과 받는 사람으로 나눠 살펴봤습니다.</span></div><div class="clip cap" data-start="120.059" data-duration="8.795" data-track-index="2"><span>흥미로운 건, 가장 손해 보는 자리에도 주는 사람이 있었고, 가장 잘 되는 자리에도 주는 사람이 있었다는 거예요.</span></div><div class="clip cap" data-start="128.854" data-duration="4.235" data-track-index="2"><span>같은 착한 사람인데, 왜 결과가 정반대였을까요?</span></div><div class="clip cap" data-start="133.089" data-duration="6.289" data-track-index="2"><span>차이는 단 하나. 나를 지키면서 주었느냐, 나를 버리면서 주었느냐였습니다.</span></div><div class="clip cap" data-start="139.878" data-duration="5.462" data-track-index="2"><span>착함이 어리석음으로 바뀌는 순간에는, 세 가지 함정이 있습니다.</span></div><div class="clip cap" data-start="145.340" data-duration="3.182" data-track-index="2"><span>첫째, 싫어도 거절하지 못하는 것.</span></div><div class="clip cap" data-start="148.522" data-duration="3.708" data-track-index="2"><span>둘째, 말하지 않아도 알아주길 바라는 것.</span></div><div class="clip cap" data-start="152.230" data-duration="3.181" data-track-index="2"><span>셋째, 내 몫을 늘 맨 뒤로 미루는 것.</span></div><div class="clip cap" data-start="155.411" data-duration="5.764" data-track-index="2"><span>혹시 세 가지 중에 몇 개나 해당되시나요? 마음속으로 한번 세어 보세요.</span></div><div class="clip cap" data-start="161.675" data-duration="3.181" data-track-index="2"><span>특히 두 번째 함정이 가장 아픕니다.</span></div><div class="clip cap" data-start="164.856" data-duration="8.094" data-track-index="2"><span>우리 세대는 속마음을 말하면 체면이 깎인다고 배웠어요. 그래서 참았죠. 언젠가는 알아주겠지 하고.</span></div><div class="clip cap" data-start="172.950" data-duration="4.234" data-track-index="2"><span>그런데 사람은, 말하지 않으면 정말로 모릅니다.</span></div><div class="clip cap" data-start="177.184" data-duration="6.866" data-track-index="2"><span>가족도 그렇습니다. 몰라서 못 챙긴 거지, 미워서 안 챙긴 게 아닌 경우가 훨씬 많아요.</span></div><div class="clip cap" data-start="184.050" data-duration="4.711" data-track-index="2"><span>억울함의 절반은, 상대가 몰랐던 내 마음에서 생깁니다.</span></div><div class="clip cap" data-start="189.261" data-duration="3.357" data-track-index="2"><span>이제 치유의 이야기로 넘어가 볼게요.</span></div><div class="clip cap" data-start="192.618" data-duration="4.058" data-track-index="2"><span>첫 번째는, 내 감정에 이름을 붙여 주는 겁니다.</span></div><div class="clip cap" data-start="196.676" data-duration="6.340" data-track-index="2"><span>속으로 이렇게 말해 보세요. 아, 나 그때 서운했구나. 나 정말 많이 참았구나.</span></div><div class="clip cap" data-start="203.016" data-duration="6.690" data-track-index="2"><span>감정에 이름을 붙이기만 해도 마음이 조금 가라앉는다는 심리학 연구들이 있습니다.</span></div><div class="clip cap" data-start="209.706" data-duration="6.114" data-track-index="2"><span>억지로 잊으려 하지 말고, 먼저 알아주세요. 다른 누구보다, 내가 먼저요.</span></div><div class="clip cap" data-start="216.320" data-duration="4.234" data-track-index="2"><span>두 번째는, 아주 작은 거절부터 연습하는 겁니다.</span></div><div class="clip cap" data-start="220.554" data-duration="5.638" data-track-index="2"><span>처음부터 크게 거절할 필요는 없어요. 이런 문장 하나면 충분합니다.</span></div><div class="clip cap" data-start="226.192" data-duration="2.304" data-track-index="2"><span>이번에는 좀 어렵겠어.</span></div><div class="clip cap" data-start="228.496" data-duration="2.305" data-track-index="2"><span>생각해 보고 말해 줄게.</span></div><div class="clip cap" data-start="230.801" data-duration="2.655" data-track-index="2"><span>나도 요즘 좀 힘들어서 그래.</span></div><div class="clip cap" data-start="233.456" data-duration="8.395" data-track-index="2"><span>이 말을 한다고 해서 나쁜 사람이 되는 게 아닙니다. 오히려 오래 좋은 사람으로 남을 수 있게 해 주는 말이에요.</span></div><div class="clip cap" data-start="242.351" data-duration="4.234" data-track-index="2"><span>세 번째는, 하루에 하나씩 내 몫을 챙기는 겁니다.</span></div><div class="clip cap" data-start="246.585" data-duration="7.217" data-track-index="2"><span>거창한 게 아니어도 돼요. 좋아하는 커피 한 잔, 보고 싶던 드라마 한 편, 혼자 걷는 삼십 분.</span></div><div class="clip cap" data-start="253.802" data-duration="5.287" data-track-index="2"><span>남을 위해 쓰던 마음의 아주 일부만, 이제는 나에게 돌려주세요.</span></div><div class="clip cap" data-start="259.089" data-duration="6.991" data-track-index="2"><span>평생 남을 챙겨 온 분들은, 자기를 챙기는 데에도 연습이 필요합니다. 늦은 게 아니에요.</span></div><div class="clip cap" data-start="266.580" data-duration="3.357" data-track-index="2"><span>그리고 꼭 드리고 싶은 말이 있습니다.</span></div><div class="clip cap" data-start="269.937" data-duration="4.760" data-track-index="2"><span>착하게 살아온 그 세월은, 결코 헛된 손해가 아니었어요.</span></div><div class="clip cap" data-start="274.697" data-duration="8.621" data-track-index="2"><span>당신이 참아 준 덕분에 버틸 수 있었던 가족이 있고, 당신이 양보해 준 덕분에 웃을 수 있었던 누군가가 있습니다.</span></div><div class="clip cap" data-start="283.318" data-duration="5.061" data-track-index="2"><span>다만 이제는, 그 따뜻함을 나에게도 조금 나눠 줄 차례인 거죠.</span></div><div class="clip cap" data-start="288.879" data-duration="2.831" data-track-index="2"><span>자, 약속드린 한 문장입니다.</span></div><div class="clip cap" data-start="291.710" data-duration="5.111" data-track-index="2"><span>오늘 밤 잠들기 전에, 거울 속 나를 보면서 이렇게 말해 주세요.</span></div><div class="clip cap" data-start="296.821" data-duration="4.761" data-track-index="2"><span>그동안 정말 고생 많았어. 이제는 나도 내 편이 되어 줄게.</span></div><div class="clip cap" data-start="301.582" data-duration="7.342" data-track-index="2"><span>처음엔 쑥스러울 수 있어요. 그래도 딱 한 번만 해 보세요. 생각보다 마음이 많이 달라집니다.</span></div><div class="clip cap" data-start="309.424" data-duration="2.830" data-track-index="2"><span>오늘 이야기를 정리해 볼게요.</span></div><div class="clip cap" data-start="312.254" data-duration="4.235" data-track-index="2"><span>억울함은 내가 진심으로 살아왔다는 신호입니다.</span></div><div class="clip cap" data-start="316.489" data-duration="4.936" data-track-index="2"><span>착함과 어리석음의 차이는, 나를 지키면서 주느냐입니다.</span></div><div class="clip cap" data-start="321.425" data-duration="4.058" data-track-index="2"><span>그리고 이제는, 나를 먼저 챙겨도 괜찮습니다.</span></div><div class="clip cap" data-start="325.483" data-duration="7.919" data-track-index="2"><span>이 영상이 마음에 닿았다면, 평생 고생한 친구나 형제에게 보내 주세요. 그분께도 위로가 될 거예요.</span></div><div class="clip cap" data-start="333.402" data-duration="9.673" data-track-index="2"><span>다음 시간에는, 자식한테 서운해도 차마 말 못 하는 부모의 마음에 대해 이야기하겠습니다. 구독해 두시면 놓치지 않으세요.</span></div><div class="clip cap" data-start="343.075" data-duration="11.377" data-track-index="2"><span>혹시 마음이 너무 힘든 날이 계속된다면, 혼자 견디지 마시고 정신건강 상담전화 1577-0199로 연락해 보세요. 오늘도 고생 많으셨습니다.</span></div>
+<div class="progress"><i style="animation-duration:355.752s"></i></div>
+
+</div>
+<script>(function () {
+  var TOTAL = 355.752;
+  var root = document.getElementById('main');
+  var clips = [].slice.call(root.querySelectorAll('.clip')).filter(function (c) { return c.tagName !== 'AUDIO'; });
+  var audio = document.getElementById('narr');
+
+  // 시간 t(초)로 화면 상태를 정확히 맞춘다. 모든 애니메이션은 CSS라서 프레임 단위 seek가 결정적이다.
+  function seek(t) {
+    for (var i = 0; i < clips.length; i++) {
+      var c = clips[i], s = +c.dataset.start, d = +c.dataset.duration;
+      c.style.visibility = t >= s && t < s + d ? 'visible' : 'hidden';
+    }
+    var anims = document.getAnimations();
+    for (var j = 0; j < anims.length; j++) { anims[j].pause(); anims[j].currentTime = t * 1000; }
+  }
+  window.__hfSeek = seek;
+  window.__hfDuration = TOTAL;
+
+  // HyperFrames 렌더러용: 일시정지된 GSAP 타임라인을 등록하고, 그 시간에 맞춰 CSS 애니메이션을 seek
+  if (window.gsap) {
+    var st = { t: 0 };
+    var tl = gsap.timeline({ paused: true });
+    tl.to(st, { t: TOTAL, duration: TOTAL, ease: 'none', onUpdate: function () { seek(st.t); } });
+    window.__timelines = window.__timelines || {};
+    window.__timelines.main = tl;
+  }
+  seek(0);
+
+  // 브라우저에서 index.html을 직접 열었을 때: 화면 맞춤 + 클릭하면 재생(스페이스: 일시정지)
+  if (/render/.test(location.search) || navigator.webdriver) return;
+  function fit() {
+    var k = Math.min(innerWidth / 1920, innerHeight / 1080);
+    root.style.transform = 'scale(' + k + ')';
+    root.style.transformOrigin = '0 0';
+    document.body.style.overflow = 'hidden';
+  }
+  fit(); addEventListener('resize', fit);
+  var playing = false, t0 = 0, base = 0;
+  function now() { return audio && !audio.paused ? audio.currentTime : base + (playing ? (performance.now() - t0) / 1000 : 0); }
+  function loop() { if (!playing) return; var t = now(); seek(t); if (t < TOTAL) requestAnimationFrame(loop); }
+  function toggle() {
+    if (playing) { base = now(); playing = false; if (audio) audio.pause(); return; }
+    playing = true; t0 = performance.now();
+    if (audio) { audio.currentTime = base; audio.play(); }
+    requestAnimationFrame(loop);
+  }
+  addEventListener('click', toggle);
+  addEventListener('keydown', function (e) { if (e.code === 'Space') { e.preventDefault(); toggle(); } });
+})();
+</script>
+</body></html>
