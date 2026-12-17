@@ -138,7 +138,7 @@ def element(el, si, ei, clk, style):
         for it in el["items"]:
             n = seen[it["at"]] = seen.get(it["at"], -1) + 1
             rows.append(f'<li class="a-left" style="{d(at(it["at"]) + n * 0.35)}">{esc(it["text"])}</li>')
-        return f'<ul class="el list">{"".join(rows)}</ul>'
+        return f'<ul class="el list{" dense" if el.get("dense") else ""}">{"".join(rows)}</ul>'
     if k == "bars":
         rows = []
         for it in el["items"]:
@@ -156,8 +156,10 @@ def element(el, si, ei, clk, style):
         return f'<div class="el formula a-pop" style="{tilt}{d(t)}">{txt}</div>'
     if k == "quiz":
         opts = "".join(f'<span class="opt a-pop" style="{d(t + 0.5 + j * 0.3)}">{esc(o)}</span>' for j, o in enumerate(el["options"]))
-        tc = clk.end(si, el["countdown_at"]) + 0.1
-        cd = "".join(f'<span class="cd a-blink" style="{d(tc + j)}">{3 - j}</span>' for j in range(3))
+        cd = ""
+        if "countdown_at" in el:
+            tc = clk.end(si, el["countdown_at"]) + 0.1
+            cd = "".join(f'<span class="cd a-blink" style="{d(tc + j)}">{3 - j}</span>' for j in range(3))
         return (f'<div class="el quiz" style="{tilt}"><div class="qq a-up" style="{d(t)}">{esc(el["q"])}</div>'
                 f'<div class="opts">{opts}</div><div class="cdwrap">{cd}</div></div>')
     if k == "curve":
