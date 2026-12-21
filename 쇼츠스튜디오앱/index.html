@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1218" />
+  <title>쇼츠 스튜디오</title>
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo">🎬</span>
+      <div>
+        <h1>쇼츠 스튜디오</h1>
+        <p id="tabDesc"></p>
+      </div>
+    </div>
+    <button id="settingsToggle" class="ghost" type="button" aria-label="설정">⚙️</button>
+  </header>
+
+  <section id="settings" class="card settings" hidden>
+    <label>Gemini API 키
+      <input id="apiKey" type="password" placeholder="AI Studio에서 발급한 키 (AIza…)" autocomplete="off" />
+    </label>
+    <label>대본 모델
+      <input id="model" list="modelList" />
+      <datalist id="modelList">
+        <option value="gemini-3.5-flash"></option>
+        <option value="gemini-2.5-flash"></option>
+        <option value="gemini-2.5-flash-lite"></option>
+      </datalist>
+    </label>
+    <p class="hint">키는 이 휴대폰 안에만 저장돼요. 다른 사람에게 이 휴대폰을 넘기기 전엔 키를 지우세요.
+      실패하면 같은 키로 <b>gemini-2.5-flash → gemini-2.5-flash-lite</b> 순서로 자동으로 다시 해요.</p>
+    <button id="clearKey" class="ghost small" type="button">🗑️ 키 지우기</button>
+  </section>
+
+  <main id="view"></main>
+  <p id="status" class="status" role="status"></p>
+
+  <nav class="tabs" id="tabs">
+    <button type="button" data-tab="factory"><span>🏭</span>3D 단면</button>
+    <button type="button" data-tab="yadam"><span>👹</span>야담</button>
+    <button type="button" data-tab="japan"><span>🇯🇵</span>일본어</button>
+  </nav>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

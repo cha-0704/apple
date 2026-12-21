@@ -1,0 +1,6 @@
+{
+  "name": "AI 야담 크리에이터 스튜디오",
+  "description": "전통 설화 및 야담 스타일 숏폼 동영상 제작을 위한 AI 워크플로우 분석 및 맞춤형 콘티 생성 스튜디오",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
