@@ -22,7 +22,8 @@ git -C "$DEST" checkout -q --detach "$VIDEO_USE_REF"
 
 if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
   if command -v apt-get >/dev/null; then
-    apt-get update -qq && apt-get install -y -qq ffmpeg
+    apt-get update -qq
+    apt-get install -y -qq ffmpeg
   elif command -v brew >/dev/null; then
     brew install ffmpeg
   else
@@ -30,6 +31,12 @@ if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
     exit 1
   fi
 fi
+for bin in ffmpeg ffprobe; do
+  if ! command -v "$bin" >/dev/null; then
+    echo "$bin 설치에 실패했습니다. 직접 설치해 주세요: https://ffmpeg.org/download.html" >&2
+    exit 1
+  fi
+done
 
 cd "$DEST"
 if command -v uv >/dev/null; then
