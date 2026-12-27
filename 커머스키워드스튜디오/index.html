@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>커머스 키워드 스튜디오</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark">◆</span>
+          <div>
+            <strong>KEYWORD STUDIO</strong>
+            <small>커머스 · 황금키워드</small>
+          </div>
+        </div>
+        <nav>
+          <a href="#keywords" data-route="keywords"><span class="mono">01</span> 황금키워드 5관문</a>
+          <a href="#trends" data-route="trends"><span class="mono">02</span> 커머스 트렌드 & 기획</a>
+          <a href="#veo" data-route="veo"><span class="mono">03</span> AI 영상 생성 (Veo)</a>
+          <a href="#feedback" data-route="feedback"><span class="mono">04</span> 성과 피드백 (RL)</a>
+        </nav>
+        <div class="sidebar-foot">
+          <div id="conn" class="conn"></div>
+          <button id="open-settings" class="btn ghost">⚙️ API 설정</button>
+        </div>
+      </aside>
+      <main id="view"></main>
+    </div>
+
+    <dialog id="settings">
+      <form method="dialog" class="settings-form">
+        <h2>API 설정</h2>
+        <label>Gemini API 키 <small>(이 브라우저에만 저장됩니다)</small>
+          <input name="geminiKey" type="password" autocomplete="off" placeholder="AI Studio에서 받은 키" />
+        </label>
+        <label>텍스트 모델 <input name="textModel" /></label>
+        <label>Veo 모델 <input name="veoModel" /></label>
+        <p class="hint">네이버 키는 보안상 브라우저에 넣지 않습니다. 배포 서버(Netlify)의 환경변수로 넣어 주세요. 방법은 README에 있습니다.</p>
+        <div class="row end">
+          <button value="cancel" class="btn ghost">취소</button>
+          <button value="save" class="btn primary">저장</button>
+        </div>
+      </form>
+    </dialog>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
