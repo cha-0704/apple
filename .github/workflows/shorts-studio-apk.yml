@@ -1,0 +1,65 @@
+# 쇼츠 스튜디오 안드로이드 앱(APK)을 GitHub 에서 만들어요.
+# 결과: 이 워크플로 실행 화면 아래 Artifacts → shorts-studio-apk (zip 안에 app-debug.apk)
+name: 쇼츠 스튜디오 APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '쇼츠스튜디오앱/**'
+      - '쇼츠자동생성기/src/**'
+      - '야담크리에이터스튜디오/server/**'
+      - '.github/workflows/shorts-studio-apk.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shorts-studio-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: 쇼츠스튜디오앱
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: 쇼츠스튜디오앱/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: 패키지 설치
+        run: npm ci --no-audit --no-fund
+
+      - name: 테스트 (앱 로직 + 공용 Gemini 모듈)
+        run: |
+          npm test
+          cd ../쇼츠자동생성기 && npm test
+
+      - name: 화면 빌드 → 안드로이드 프로젝트에 복사
+        run: npm run build && npx cap sync android
+
+      - name: APK 만들기
+        working-directory: 쇼츠스튜디오앱/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shorts-studio-apk
+          path: 쇼츠스튜디오앱/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30

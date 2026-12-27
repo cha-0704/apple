@@ -1,0 +1,8 @@
+{
+  "appId": "com.chadaepyo.shortsstudio",
+  "appName": "쇼츠 스튜디오",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  }
+}

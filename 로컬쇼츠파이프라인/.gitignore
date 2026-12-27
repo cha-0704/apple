@@ -1,0 +1,8 @@
+__pycache__/
+output/
+parts/
+# 배경 영상·음악은 용량이 크고 저작권 파일일 수 있어서 올리지 않아요
+input.mp4
+bgm.mp3
+bg/
+bgm/
