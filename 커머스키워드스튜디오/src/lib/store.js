@@ -20,7 +20,7 @@ export function save(key, value) {
 }
 
 export const settings = {
-  get: () => ({ geminiKey: '', textModel: 'gemini-2.5-flash', veoModel: 'veo-3.1-generate-preview', ...load('settings', {}) }),
+  get: () => ({ geminiKey: '', textModel: 'gemini-3.5-flash', veoModel: 'veo-3.1-generate-preview', ...load('settings', {}) }),
   set: (patch) => save('settings', { ...settings.get(), ...patch }),
 };
 

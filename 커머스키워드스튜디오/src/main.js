@@ -47,7 +47,7 @@ document.getElementById('open-settings').addEventListener('click', () => {
 dialog.addEventListener('close', () => {
   if (dialog.returnValue !== 'save') return;
   const get = (k) => dialog.querySelector(`[name=${k}]`).value.trim();
-  settings.set({ geminiKey: get('geminiKey'), textModel: get('textModel') || 'gemini-2.5-flash', veoModel: get('veoModel') || 'veo-3.1-generate-preview' });
+  settings.set({ geminiKey: get('geminiKey'), textModel: get('textModel') || 'gemini-3.5-flash', veoModel: get('veoModel') || 'veo-3.1-generate-preview' });
   renderConn();
   route();
 });

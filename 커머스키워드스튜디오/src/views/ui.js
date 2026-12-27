@@ -14,8 +14,10 @@ export function stat(label, value, note = '') {
 
 export function toast(msg, kind = '') {
   const t = Object.assign(document.createElement('div'), { className: `toast ${kind}`, textContent: msg });
+  // 오류는 읽을 시간이 필요해 더 오래 두고, 눌러서 닫을 수 있게 합니다.
+  t.addEventListener('click', () => t.remove());
   document.body.append(t);
-  setTimeout(() => t.remove(), 3200);
+  setTimeout(() => t.remove(), kind === 'error' ? 12000 : 3200);
 }
 
 export async function busy(button, fn) {

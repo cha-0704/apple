@@ -1,4 +1,4 @@
-import { generateJSON, groundedResearch } from '../lib/gemini.js';
+import { generateJSON, generateText, groundedResearch, isQuotaError } from '../lib/gemini.js';
 import { load, save, settings } from '../lib/store.js';
 import { rewardOf } from '../lib/reward.js';
 import { esc, header, busy, copyButtons } from './ui.js';
@@ -91,13 +91,22 @@ export default function trends(root) {
       const scope = state.category || '전 카테고리';
       const today = new Date().toLocaleDateString('ko-KR');
 
-      const research = await groundedResearch({
-        apiKey: s.geminiKey,
-        model: s.textModel,
-        prompt: `오늘은 ${today}입니다. 한국 온라인 쇼핑(쿠팡, 네이버쇼핑, 11번가, 올리브영 등)에서 최근 2~4주 사이 실제로 많이 팔리거나 급상승한 ${scope} 상품을 조사해 주세요.
+      const researchPrompt = `오늘은 ${today}입니다. 한국 온라인 쇼핑(쿠팡, 네이버쇼핑, 11번가, 올리브영 등)에서 최근 2~4주 사이 실제로 많이 팔리거나 급상승한 ${scope} 상품을 조사해 주세요.
 ${state.keywords ? `특히 다음 키워드와 관련된 상품을 우선 보세요: ${state.keywords}` : ''}
-상품 8개 이내로, 각각 상품명·가격대·인기 이유·근거(어느 사이트의 어떤 순위나 기사인지)를 적어 주세요. 확인되지 않은 내용은 추측이라고 표시하세요.`,
-      });
+상품 8개 이내로, 각각 상품명·가격대·인기 이유·근거(어느 사이트의 어떤 순위나 기사인지)를 적어 주세요. 확인되지 않은 내용은 추측이라고 표시하세요.`;
+      let research;
+      try {
+        research = await groundedResearch({ apiKey: s.geminiKey, model: s.textModel, prompt: researchPrompt });
+      } catch (err) {
+        if (!isQuotaError(err)) throw err;
+        // 검색 연동을 못 쓰는 키: 모델이 알고 있는 지식으로만 조사하고, 화면에 분명히 표시합니다.
+        const text = await generateText({
+          apiKey: s.geminiKey,
+          model: s.textModel,
+          prompt: `${researchPrompt}\n\n주의: 지금은 웹 검색을 할 수 없습니다. 학습한 지식만으로 답하고, 최신 순위나 판매량은 알 수 없다고 밝히세요. 근거 칸에는 "검색 없음 · 일반 지식"이라고 적으세요.`,
+        });
+        research = { text, sources: [], ungrounded: true, reason: err.message };
+      }
 
       const result = await generateJSON({
         apiKey: s.geminiKey,
@@ -138,7 +147,12 @@ ${state.keywords ? `- 제목·태그에 황금키워드를 자연스럽게 넣�
     const src = state.research?.sources || [];
     out.innerHTML = `
       <div class="panel">
-        <div class="panel-head"><h2>지금 팔리는 상품</h2><span class="muted xs">${new Date(state.at).toLocaleString('ko-KR')} 조사</span></div>
+        ${
+          state.research?.ungrounded
+            ? '<div class="banner warn">⚠ 이 키로는 Google 검색 연동을 쓸 수 없어서(무료 등급 한도 0), AI가 알고 있는 일반 지식으로만 조사했어요. 최신 판매 순위가 아니니 상품은 쿠팡·네이버쇼핑에서 직접 확인하세요. AI Studio에서 결제를 켜면 실제 검색 근거로 바뀝니다.</div>'
+            : ''
+        }
+        <div class="panel-head"><h2>${state.research?.ungrounded ? '인기 상품 후보 (검색 없음)' : '지금 팔리는 상품'}</h2><span class="muted xs">${new Date(state.at).toLocaleString('ko-KR')} 조사</span></div>
         <div class="cards-3">
           ${r.products
             .map(
@@ -156,7 +170,9 @@ ${state.keywords ? `- 제목·태그에 황금키워드를 자연스럽게 넣�
             ? `<details class="sources"><summary>검색 출처 ${src.length}곳</summary><ul>${src
                 .map((s) => `<li><a href="${esc(s.uri)}" target="_blank" rel="noopener">${esc(s.title)}</a></li>`)
                 .join('')}</ul></details>`
-            : '<p class="hint">검색 출처가 응답에 없었어요. 상품 정보는 반드시 직접 확인하세요.</p>'
+            : state.research?.ungrounded
+              ? ''
+              : '<p class="hint">검색 출처가 응답에 없었어요. 상품 정보는 반드시 직접 확인하세요.</p>'
         }
       </div>
       <h2 class="section-title">기획안</h2>

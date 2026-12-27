@@ -13,7 +13,11 @@ async function call(apiKey, path, body) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error?.message || `요청 실패 (HTTP ${res.status})`);
+  if (!res.ok) {
+    const err = new Error(data.error?.message || `요청 실패 (HTTP ${res.status})`);
+    err.status = res.status;
+    throw err;
+  }
   return data;
 }
 
@@ -33,6 +37,17 @@ export async function generateJSON({ apiKey, model, prompt, schema, temperature 
   });
   return JSON.parse(textOf(data));
 }
+
+export async function generateText({ apiKey, model, prompt, temperature = 0.4 }) {
+  const data = await call(apiKey, `models/${encodeURIComponent(model)}:generateContent`, {
+    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+    generationConfig: { temperature },
+  });
+  return textOf(data);
+}
+
+// 검색 연동 한도가 없거나(무료 등급 등) 막힌 경우인지
+export const isQuotaError = (e) => e?.status === 429 || /quota|rate.?limit|exceeded/i.test(e?.message || '');
 
 // Google 검색 근거(grounding)를 붙인 자유 텍스트 + 출처 목록
 export async function groundedResearch({ apiKey, model, prompt }) {
